@@ -843,6 +843,7 @@ test('viewer quick access is limited to the curated local model folder set', asy
       'Single-Board Computer Prototype',
       'Virtual Reality Headset',
       'Build - XDrive V7 - Exploded Assembly',
+      'Build - XDrive V10 - Fit Kit Preview',
       'Build - FLIR Quest3S - Exploded Assembly'
     ].sort()
   );

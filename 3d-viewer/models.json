@@ -154,6 +154,23 @@
     "description": "10-second closed-first exploded view of the five-part XDrive V7 enclosure and calibrated Raspberry Pi board, with three sequenced axial fasteners and collision-checked separation."
   },
   {
+    "id": "xdrive-v10-fit-kit",
+    "file": "models/XDrive_V10_Fit_Kit_Preview.glb",
+    "name": "Build - XDrive V10 - Fit Kit Preview",
+    "type": "apparatus",
+    "lod": "preview",
+    "revision": "v10",
+    "provider": "workspace",
+    "sourceAuthority": "MXGenius",
+    "collection": "Local model set",
+    "sizeBytes": 10347628,
+    "cameraPadding": 4.6,
+    "cameraTargetYOffset": 0.2,
+    "quickAccess": true,
+    "operationalStatus": "demo_asset",
+    "description": "Provisional 10-second exploded assembly of the XDrive V10 first-print fit kit, based on saved prototype parts for fit and spacing review."
+  },
+  {
     "file": "models/FLIR_Quest3S_ExplodedAssembly.glb",
     "name": "Build - FLIR Quest3S - Exploded Assembly",
     "type": "apparatus",

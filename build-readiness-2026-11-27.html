@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>XDrive Flow · Current Work review draft</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172033;
+      --muted: #46576c;
+      --line: #d6e1ec;
+      --page: #f1f5f9;
+      --accent: #0756b4;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--page); color: var(--ink); font: 1rem/1.65 system-ui, sans-serif; }
+    main { max-width: 68rem; margin: auto; padding: 2rem clamp(1rem, 4vw, 2.5rem) 4rem; }
+    a { color: var(--accent); text-underline-offset: .2em; }
+    a:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+    h1, h2, h3 { line-height: 1.15; text-wrap: balance; }
+    h1 { font-size: clamp(2.3rem, 5.5vw, 4.25rem); letter-spacing: -.045em; margin: .35rem 0 1rem; }
+    h2 { font-size: clamp(1.5rem, 3.5vw, 2.1rem); margin: 2.6rem 0 .9rem; }
+    h3 { font-size: 1.2rem; margin: 0 0 .6rem; }
+    p { max-width: 68ch; margin: 0 0 .9rem; }
+    .masthead { margin: 0 0 1rem; font-weight: 700; color: var(--muted); }
+    .hero { padding: clamp(1.25rem, 4vw, 2.2rem); border: 1px solid var(--line); border-radius: 1rem; background: #fff; }
+    .hero p:last-child { margin-bottom: 0; }
+    .status { color: #165282; font-size: .9rem; font-weight: 750; }
+    .lead { font-size: 1.15rem; }
+    figure { margin: 1rem 0; }
+    img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: .65rem; background: #fff; }
+    figcaption { color: var(--muted); font-size: .9rem; margin-top: .55rem; }
+    .hero-views { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 1rem; margin-top: 1.3rem; align-items: start; }
+    .hero-views figure { margin: 0; }
+    .comparison { max-width: 49rem; }
+    .highlights { max-width: 70ch; margin: 1rem 0; padding-left: 1.3rem; }
+    .highlights li + li { margin-top: .55rem; }
+    .panel-views { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; max-width: 48rem; }
+    .panel-views figure { min-width: 0; margin: 0; }
+    .companions { display: grid; gap: 1rem; }
+    .companion-feature { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(1rem, 3vw, 2rem); align-items: start; }
+    .companion-feature > figure { margin: 0; }
+    .brand-lockup { max-width: 21rem; margin: .15rem 0 .7rem; border: 0; border-radius: 0; background: transparent; }
+    .pad-figure { max-width: 44rem; }
+    .brand-hero { padding: clamp(1.1rem, 3.5vw, 2.5rem); border-radius: .65rem; background: #102238; }
+    .brand-hero img { border: 0; background: transparent; }
+    .sensor-example { margin-top: 1.15rem; padding-top: 1.15rem; border-top: 1px solid var(--line); }
+    .app-reference { max-width: 14rem; margin: .75rem 0 0; }
+    .card, details { min-width: 0; padding: 1.1rem; border: 1px solid var(--line); border-radius: .75rem; background: #fff; }
+    .card figure { margin-bottom: 0; }
+    .guide-list { display: grid; gap: .85rem; }
+    summary { cursor: pointer; font-weight: 750; color: var(--accent); }
+    .reader-copy { margin-top: .65rem; }
+    iframe { width: 100%; height: clamp(24rem, 76vh, 52rem); border: 1px solid var(--line); border-radius: .35rem; background: #fff; }
+    .feedback { margin-top: 1.15rem; }
+    @media (max-width: 650px) { .hero-views, .companion-feature { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="masthead"><a href="operations-center.html#build">MXGenius · Current Work</a></header>
+    <article>
+      <header class="hero">
+        <p class="status">Proposal for review · November 27, 2026</p>
+        <h1>XDrive Flow is the proposed V1</h1>
+        <p class="lead">We compared X-Rib, Flow, and Arc with one goal: turn the strongest design into specifications another shop could build from. Flow is the design we carried forward into the first full fit kit.</p>
+        <p>Ergonomics and airflow tipped the comparison toward Flow, along with the angle the unit rests at and how easily the screen can be read.</p>
+        <div class="hero-views">
+          <figure>
+            <img src="media/build/2026-11-27/flow-v1.png" width="1500" height="960" alt="Full XDrive Flow CAD model showing the rear controls, blue Talk paddle, and battery shoe">
+            <figcaption>Flow revision V10 in Fusion, showing the rear controls, Talk paddle, and tool-battery shoe for the proposed V1 build.</figcaption>
+          </figure>
+          <figure>
+            <img src="media/build/2026-11-27/flow-and-falcon.png" width="878" height="785" alt="Front three-quarter Fusion view of XDrive Flow beside the Falcon airframe">
+            <figcaption>Front view of Flow’s equipment ports and accessory mount, with Falcon shown alongside.</figcaption>
+          </figure>
+        </div>
+      </header>
+
+      <figure class="comparison">
+        <img src="media/build/2026-11-27/design-studies.png" width="1696" height="935" alt="The X-Rib, Flow, and Arc enclosure studies side by side in Fusion, with Flow in the center" loading="lazy">
+        <figcaption>The three original design studies share a Raspberry Pi–class chassis concept. From left to right, X-Rib, Flow, and Arc.</figcaption>
+      </figure>
+
+      <section aria-labelledby="shop-heading">
+        <h2 id="shop-heading">A proposed package for the shop</h2>
+        <p>The Build Guide turns the Fusion model into a parts list, print layout, hardware schedule, and assembly sequence for a second shop to review.</p>
+        <p><a href="3d-viewer/index.html?model=xdrive-v10-fit-kit">Open the V10 exploded fit-kit view</a> to inspect how the parts fit together. The animation shows the mechanical kit and omits electronics. Physical fit still needs a bench check.</p>
+        <ul class="highlights">
+          <li><strong>Count the kit.</strong> The nine Bambu plates lay out 45 printed pieces for one fit build, including 15 rigid enclosure parts, 13 flexible parts, and 17 chassis fit pieces. The guide identifies each part and lists the hardware by joint.</li>
+          <li><strong>Check fit before milling.</strong> While we wait for the ⅛-inch collet, the proposed dry fit uses carbon-fiber-reinforced printed chassis pieces. Fusion keeps separate printed and aluminum spine profiles. The bench record calls for checks on board spacing, plug and cable clearance, front-array fit, and how the flexible seals compress.</li>
+          <li><strong>Prove the service sequence.</strong> The planned check is to remove and refit the right side panel with the front I/O and rear controls in place, then confirm the connectors and fuse hatch remain accessible.</li>
+        </ul>
+        <figure>
+          <img src="media/build/2026-11-27/fit-kit-plates.png" alt="Nine Bambu Studio plates for the XDrive shell, controls, flexible parts, and chassis fit pieces" loading="lazy">
+          <figcaption>The prepared Bambu Studio layout for the first fit kit.</figcaption>
+        </figure>
+      </section>
+
+      <section aria-labelledby="device-heading">
+        <h2 id="device-heading">How Flow would work in hand</h2>
+        <p>The Device Guide walks through the proposed operator experience for a commissioned prototype.</p>
+        <ul class="highlights">
+          <li><strong>Power and talk.</strong> A tool battery slides into the shoe at the base of the grip. With the voice kiosk connected and Talk commissioned, hold the grip paddle to speak and release it to send.</li>
+          <li><strong>Equipment and display connections.</strong> Four USB-A positions and a planned data-only USB-C port are at the front. The rear carries the local display, directional controls, OK and Back, and two micro-HDMI positions.</li>
+          <li><strong>Service the fuse.</strong> The grip has a dedicated fuse hatch. The guide calls for shutdown and battery removal before opening it.</li>
+        </ul>
+        <div class="panel-views">
+          <figure>
+            <img src="media/build/2026-11-27/flow-front-panel.png" width="860" height="860" alt="Flow front panel CAD view with two USB-A ports above and below the center USB-C position" loading="lazy">
+            <figcaption>Front equipment connections.</figcaption>
+          </figure>
+          <figure>
+            <img src="media/build/2026-11-27/flow-rear-panel.png" width="730" height="730" alt="Flow rear panel CAD view with display, direction rocker, OK and Back, and two HDMI positions" loading="lazy">
+            <figcaption>Rear controls and display outputs.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section aria-labelledby="companions-heading">
+        <h2 id="companions-heading">Two ways to extend the device family</h2>
+        <p>A suggestion to explore a drone companion led to Falcon. Sensor Bridge is the broader effort to bring compatible sensors into the MXGenius workflow.</p>
+        <figure>
+          <img src="media/build/2026-11-27/xdrive-family.png" width="1247" height="828" alt="Fusion view with Falcon on the left, XDrive Flow in the center, and the example FLIR camera cradle on the right" loading="lazy">
+          <figcaption>The proposed family in Fusion, with Falcon, XDrive Flow, and a cradle for the FLIR thermal camera.</figcaption>
+        </figure>
+        <div class="companions">
+          <article class="card">
+            <div class="companion-feature">
+              <div>
+                <h3>Falcon forearm dock</h3>
+                <img class="brand-lockup" src="media/build/2026-11-27/falcon-brand.png" width="2172" height="724" alt="Proposed Falcon logo with its silver-and-blue bird icon and Falcon wordmark" loading="lazy">
+                <p>Falcon is a proposed wearable drone system. The idea is for the drone to take off from a forearm pad and home back to it. A tracking system would locate the pad, and a motion sensor in the platform would report its angle and movement.</p>
+                <p>A later version could use rare-earth magnets and a latch to capture the drone and guide it into alignment as the pad angle changes. Further development is on hold pending approval.</p>
+              </div>
+              <figure>
+                <img src="media/build/2026-11-27/falcon-airframe.png" width="1111" height="795" alt="Angled Fusion view of the Falcon airframe with the bird icon on its lift-off cover" loading="lazy">
+                <figcaption>Falcon airframe and cover design.</figcaption>
+              </figure>
+            </div>
+            <figure class="pad-figure">
+              <img src="media/build/2026-11-27/falcon-forearm-pad.jpg" alt="Fusion views of the Falcon landing surface and the two forearm braces underneath" loading="lazy">
+              <figcaption>Early CAD mock-up of the Falcon forearm pad.</figcaption>
+            </figure>
+          </article>
+          <article class="card" id="sensor-bridge">
+            <div class="companion-feature">
+              <div>
+                <h3>Sensor Bridge</h3>
+                <p>Sensor Bridge is the MXGenius family for bringing compatible sensor feeds into the inspection workflow. Thermal imaging is the example in the Device Guide. Additional sensor integrations are part of the design direction.</p>
+              </div>
+              <figure>
+                <div class="brand-hero">
+                  <img src="media/build/2026-11-27/sensor-bridge-brand.png" width="2172" height="724" alt="Sensor Bridge family logo with its silver-and-blue sensor icon and wordmark" loading="lazy">
+                </div>
+                <figcaption>Sensor Bridge family icon and wordmark.</figcaption>
+              </figure>
+            </div>
+            <div class="companion-feature sensor-example">
+              <div>
+                <h3>A thermal imaging example</h3>
+                <p>The Quest companion app in the guide shows a live thermal feed from the third-party FLIR ONE Pro. If Remote Witness is enabled, the wearer can approve sharing the view with a remote colleague.</p>
+                <p>The proposed headset adapter would let the same enclosed camera move between XDrive’s top rail and the headset.</p>
+                <figure class="app-reference">
+                  <img src="media/build/2026-11-27/sensor-bridge-quest-flir.png" width="2560" height="1440" alt="MxGenius Sensor Bridge Quest app artwork with an illustrated thermal view of an aircraft" loading="lazy">
+                  <figcaption>Quest app artwork for the FLIR ONE Pro setup.</figcaption>
+                </figure>
+              </div>
+              <figure>
+                <img src="media/build/2026-11-27/flir-one-pro-cradle.png" width="1440" height="960" alt="CAD rendering of the cradle designed for the third-party FLIR ONE Pro thermal camera" loading="lazy">
+                <figcaption>FLIR ONE Pro cradle in CAD. The headset adapter is proposed.</figcaption>
+              </figure>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section aria-labelledby="health-heading">
+        <h2 id="health-heading">Production API health checks passed</h2>
+        <p>On November 27 we rechecked the signed-in dashboard and both production APIs. The Core API reported the database and manual services ready, the Fleet API passed its health checks, and both protected endpoints we tested rejected anonymous requests as expected.</p>
+        <p>The signed-in dashboard showed the core as ready. With live flights enabled, the OpenSky overlay displayed 7,027 aircraft and plotted a live position on the map.</p>
+      </section>
+
+      <section aria-labelledby="guides-heading">
+        <h2 id="guides-heading">Prototype guides for review</h2>
+        <div class="guide-list">
+          <details>
+            <summary>Read the XDrive Build Guide</summary>
+            <p class="reader-copy">Mechanical review copy covering the proposed shop handoff, parts, print layout, and dry-fit sequence.</p>
+            <p><a href="media/build/2026-11-27/xdrive-build-guide-review.pdf" target="_blank" rel="noopener">Open Build Guide PDF in a new tab</a></p>
+            <iframe title="XDrive Build Guide PDF" src="media/build/2026-11-27/xdrive-build-guide-review.pdf" loading="lazy"></iframe>
+          </details>
+          <details>
+            <summary>Read the XDrive Device Guide</summary>
+            <p class="reader-copy">Operator reference for controls, connections, service, and the Sensor Bridge thermal example. Registration and Quest installation links are pending.</p>
+            <p><a href="media/build/2026-11-27/xdrive-device-guide-review.pdf" target="_blank" rel="noopener">Open Device Guide PDF in a new tab</a></p>
+            <iframe title="XDrive Device Guide PDF" src="media/build/2026-11-27/xdrive-device-guide-review.pdf" loading="lazy"></iframe>
+          </details>
+        </div>
+        <p class="feedback">What would make the build easier to follow or the device easier to use? In the <a href="dashboard.html">signed-in dashboard</a>, open <strong>Report a bug or request a feature</strong> and choose <strong>Feature request</strong>. Include the guide name and page number.</p>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

@@ -2389,7 +2389,7 @@
         async function loadCatalog() {
             let staticCatalog = [];
             try {
-                const res = await fetch('./models.json?v=5');
+                const res = await fetch('./models.json?v=6');
                 if (!res.ok) throw new Error('models.json not found');
                 staticCatalog = await res.json();
             } catch (e) {
@@ -2414,11 +2414,16 @@
             catalog = [...uploadedCatalog, ...staticCatalog];
 
             if (catalog.length > 0) {
-                let startIdx = catalog.findIndex((entry) => entry.quickAccess === true);
-                if (startIdx === -1) startIdx = 0;
-                
-                catalogIndex = startIdx;
+                const requestedId = new URLSearchParams(window.location.search).get('model');
+                const requestedEntry = requestedId && staticCatalog.find(
+                    (entry) => entry.quickAccess === true && entry.id === requestedId
+                );
+                const startIdx = requestedEntry
+                    ? catalog.indexOf(requestedEntry)
+                    : Math.max(0, catalog.findIndex((entry) => entry.quickAccess === true));
+
                 loadModelByIndex(startIdx);
+                if (requestedEntry) setAdvancedControlsOpen(true);
             } else {
                 updateProgress(100, 'No models — drop files in ./models/ and push');
                 setTimeout(() => {
@@ -5028,13 +5033,14 @@
         // Toggle display controls
         const toggleControlsBtn = document.getElementById('toggle-advanced-controls');
         const advancedControls = document.getElementById('advanced-controls');
+        function setAdvancedControlsOpen(open) {
+            if (!toggleControlsBtn || !advancedControls) return;
+            advancedControls.style.display = open ? 'flex' : 'none';
+            toggleControlsBtn.setAttribute('aria-pressed', String(open));
+            toggleControlsBtn.title = open ? 'Hide display controls' : 'Show display controls';
+            toggleControlsBtn.setAttribute('aria-label', toggleControlsBtn.title);
+        }
         if (toggleControlsBtn && advancedControls) {
-            const setAdvancedControlsOpen = (open) => {
-                advancedControls.style.display = open ? 'flex' : 'none';
-                toggleControlsBtn.setAttribute('aria-pressed', String(open));
-                toggleControlsBtn.title = open ? 'Hide display controls' : 'Show display controls';
-                toggleControlsBtn.setAttribute('aria-label', toggleControlsBtn.title);
-            };
             toggleControlsBtn.addEventListener('click', () => {
                 const isHidden = advancedControls.style.display === 'none';
                 setAdvancedControlsOpen(isHidden);
