@@ -1,0 +1,9 @@
+PDF.js legacy display and worker bundles, version 6.5.438
+Source: https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-6.5.438.tgz
+Integrity: sha512-vg8Pw1x+AFKy4AMDvhuWl5cOYV8d698UoEANoFFhc79hqXDnZQqnOXoxw3HG907WHOg1JYOvLhP756boddFxpA==
+
+The two .js files contain the upstream .mjs bundles unchanged. The .js
+extension lets static hosts serve them with a JavaScript media type. PDF.js
+is distributed under Apache-2.0 (see LICENSE). The bundled
+Liberation Sans fonts carry their own license (see standard_fonts/LICENSE_LIBERATION).
+The local text-layer.css adapts the text layout rules for the inline guide reader.

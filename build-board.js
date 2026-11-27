@@ -5,7 +5,15 @@
   const WORKSPACE_TITLE = 'MXGenius Build Board';
   const CARD_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
   const MAX_CARD_IMAGE_BYTES = 8 * 1024 * 1024;
-  const BUILD_BOARD_SCHEMA_VERSION = 7;
+  const LEGACY_STARTER_SCHEMA_VERSION = 7;
+  const BUILD_BOARD_SCHEMA_VERSION = 8;
+  const XDRIVE_V10_CARD = {
+    id: 'sprint-xdrive-v7-field-acceptance',
+    title: 'Fit-test the XDrive Flow V10 prototype',
+    message: 'Run the first physical fit with a carbon-fiber-reinforced printed chassis, PLA shell, and flexible interfaces. Check board spacing, front I/O and plug clearance, seal compression, cable routing, service access, and whether the right panel can be removed and refitted. Record measured interference and the accept-or-revise decision.\n\nAluminum milling follows the fit check and arrival of the ⅛-inch collet. Integrated battery, network, USB transfer, thermal, shutdown, reconnect, and carry acceptance remain open.',
+    updated_at: '2026-11-27T11:34:22Z'
+  };
+  const XDRIVE_PREVIOUS_PLAN_ID = 'xdrive-v10-previous-acceptance-plan';
   const STATIC_CARD_ARTWORK = new Map([
     ['sprint-xr-spatial-workspace', {
       src: 'assets/xr-spatial-workspace-map.png',
@@ -381,6 +389,9 @@
 
   function normalizeCard(value) {
     const card = value && typeof value === 'object' ? value : {};
+    const updates = Array.isArray(card.updates) ? card.updates : [];
+    const isXDrivePlan = (update) => card.id === XDRIVE_V10_CARD.id && update?.id === XDRIVE_PREVIOUS_PLAN_ID;
+    const updateLimit = updates.some(isXDrivePlan) ? 51 : 50;
     const image = card.image && typeof card.image === 'object' && /^[0-9a-f-]{36}$/i.test(String(card.image.asset_id || ''))
       ? {
           asset_id: String(card.image.asset_id),
@@ -398,21 +409,49 @@
       created_at: card.created_at || new Date().toISOString(),
       updated_at: card.updated_at || card.created_at || new Date().toISOString(),
       image,
-      updates: Array.isArray(card.updates)
-        ? card.updates.slice(-50).map((update) => ({
-          id: String(update?.id || globalThis.crypto?.randomUUID?.() || `update-${Date.now()}`),
-          message: String(update?.message || '').slice(0, 2000),
-          author: String(update?.author || 'Team member').slice(0, 120),
-          created_at: update?.created_at || new Date().toISOString()
-        })).filter((update) => update.message)
-        : []
+      updates: updates.slice(-updateLimit).map((update) => ({
+        id: String(update?.id || globalThis.crypto?.randomUUID?.() || `update-${Date.now()}`),
+        message: String(update?.message || '').slice(0, isXDrivePlan(update) ? 3142 : 2000),
+        author: String(update?.author || 'Team member').slice(0, 120),
+        created_at: update?.created_at || new Date().toISOString()
+      })).filter((update) => update.message)
     };
+  }
+
+  function refreshXDriveSprint(cards, priorCards) {
+    const starter = starterCards.find((card) => card.id === XDRIVE_V10_CARD.id);
+    const previous = priorCards.find((card) => card.id === starter.id)
+      || priorCards.find((card) => card.title === starter.title);
+    const current = cards.find((card) => card.id === starter.id || card.id === previous?.id);
+    if (current?.title === XDRIVE_V10_CARD.title) return cards;
+
+    const source = previous || current || starter;
+    const updates = [...source.updates];
+    if (source.title !== starter.title || source.message !== starter.message) {
+      updates.push({
+        id: XDRIVE_PREVIOUS_PLAN_ID,
+        message: `${source.title}\n\n${source.message}`,
+        author: source.author,
+        created_at: source.updated_at
+      });
+    }
+    const refreshed = normalizeCard({
+      ...source,
+      ...XDRIVE_V10_CARD,
+      lane: 'sprint',
+      updated_at: Date.parse(source.updated_at) > Date.parse(XDRIVE_V10_CARD.updated_at)
+        ? source.updated_at : XDRIVE_V10_CARD.updated_at,
+      updates
+    });
+    return [refreshed, ...cards.filter((card) => card.id !== starter.id && card.id !== previous?.id)];
   }
 
   function normalizeDocument(value) {
     const input = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
-    let cards = Array.isArray(input.cards) ? input.cards.map(normalizeCard) : clone(starterCards);
-    if (Number(input.schema_version || 0) < BUILD_BOARD_SCHEMA_VERSION) {
+    const schemaVersion = Number(input.schema_version || 0);
+    const priorCards = Array.isArray(input.cards) ? input.cards.map(normalizeCard) : [];
+    let cards = Array.isArray(input.cards) ? priorCards : clone(starterCards);
+    if (schemaVersion < LEGACY_STARTER_SCHEMA_VERSION) {
       const retained = cards.filter((card) => (
         !BUILD_BOARD_V7_RETIRED_IDS.has(card.id)
         && !BUILD_BOARD_V7_RETIRED_TITLES.has(card.title)
@@ -434,6 +473,7 @@
       ));
       cards = [...refreshedStarters, ...teamCards];
     }
+    if (schemaVersion < BUILD_BOARD_SCHEMA_VERSION) cards = refreshXDriveSprint(cards, priorCards);
     return { schema_version: BUILD_BOARD_SCHEMA_VERSION, cards };
   }
 
@@ -615,6 +655,15 @@
       void hydrateCardImage(card, image);
     }
     article.append(makeElement('p', 'card-message', card.message));
+    if (card.id === XDRIVE_V10_CARD.id) {
+      const reference = makeElement('p', 'card-message');
+      const link = makeElement('a', '', 'November 27 V10 build report');
+      link.href = 'build-readiness-2026-11-27.html';
+      link.target = '_blank';
+      link.rel = 'noopener';
+      reference.append(link);
+      article.append(reference);
+    }
 
     const meta = makeElement('div', 'card-meta');
     meta.append(

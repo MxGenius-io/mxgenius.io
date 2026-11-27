@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { runInNewContext } from 'node:vm';
 
 const html = await readFile(new URL('../build-board.html', import.meta.url), 'utf8');
 const js = await readFile(new URL('../build-board.js', import.meta.url), 'utf8');
@@ -88,7 +89,8 @@ test('the starter build list reflects the current hardware and release work', ()
     'Field-test selected OpenSky trip paths',
     'Close the model response-loop regression'
   ]) assert.match(starterSource, new RegExp(title.replace(/[+/.]/g, '\\$&')));
-  assert.match(js, /BUILD_BOARD_SCHEMA_VERSION = 7/);
+  assert.match(js, /LEGACY_STARTER_SCHEMA_VERSION = 7/);
+  assert.match(js, /BUILD_BOARD_SCHEMA_VERSION = 8/);
   assert.match(js, /BUILD_BOARD_V7_STARTER_IDS/);
   assert.match(js, /BUILD_BOARD_V7_STARTER_TITLES/);
   assert.match(js, /BUILD_BOARD_V7_RETIRED_IDS/);
@@ -100,7 +102,68 @@ test('the starter build list reflects the current hardware and release work', ()
   assert.match(js, /created_at: existing\.created_at \|\| starter\.created_at/);
   assert.match(js, /image: existing\.image/);
   assert.match(js, /updates: existing\.updates/);
-  assert.match(html, /build-board\.js\?v=8/);
+  assert.match(html, /build-board\.js\?v=9/);
+});
+
+test('the XDrive refresh updates only the legacy sprint card and never duplicates completion records', () => {
+  const boot = js.lastIndexOf('  if (document.readyState');
+  const normalizeDocument = runInNewContext(`${js.slice(0, boot)}  return normalizeDocument;\n})();`);
+  const migrate = (value) => structuredClone(normalizeDocument(value));
+  const legacyId = 'sprint-xdrive-v7-field-acceptance';
+  const version7 = migrate().cards.map((card) => card.id === legacyId ? {
+    ...card,
+    title: 'Assemble and field-accept XDrive V7',
+    message: 'A'.repeat(3000),
+    owner: 'Assigned owner',
+    image: { asset_id: '12345678-1234-1234-1234-123456789abc', name: 'Fit photo', media_type: 'image/png' },
+    updates: Array.from({ length: 50 }, (_, index) => ({
+      id: `note-${index}`,
+      message: `Note ${index}`,
+      author: 'Board editor',
+      created_at: '2026-10-24T12:00:00Z'
+    }))
+  } : { ...card, lane: 'question', owner: 'Keep this assignment' });
+  const legacy = version7.find((card) => card.id === legacyId);
+  const result = migrate({ schema_version: 7, cards: version7 });
+  const current = result.cards.find((card) => card.id === legacyId);
+  assert.equal(result.schema_version, 8);
+  assert.equal(result.cards[0], current);
+  assert.equal(current.title, 'Fit-test the XDrive Flow V10 prototype');
+  assert.equal(current.lane, 'sprint');
+  assert.equal(current.owner, legacy.owner);
+  assert.deepEqual(current.image, legacy.image);
+  assert.deepEqual(current.updates.slice(0, -1), legacy.updates);
+  assert.ok(current.updates.at(-1).message.endsWith(legacy.message));
+  assert.match(current.message, /carbon-fiber-reinforced.*PLA shell.*front I\/O.*seal compression/);
+  assert.match(current.message, /arrival of the ⅛-inch collet/);
+  assert.doesNotMatch(current.message, /V7|October 23/);
+  assert.deepEqual(result.cards.filter((card) => card.id !== legacyId), version7.filter((card) => card.id !== legacyId));
+  assert.deepEqual(migrate(result), result);
+
+  const closed = { ...current, lane: 'complete', title: 'Bench fit accepted' };
+  assert.deepEqual(migrate({ ...result, cards: [closed] }).cards, [closed]);
+});
+
+test('pre-v7 boards still receive the original starter refresh while retaining the XDrive owner', () => {
+  const boot = js.lastIndexOf('  if (document.readyState');
+  const normalizeDocument = runInNewContext(`${js.slice(0, boot)}  return normalizeDocument;\n})();`);
+  const result = normalizeDocument({ schema_version: 6, cards: [
+    {
+      id: 'a-legacy-xdrive-card',
+      title: 'Assemble and field-accept XDrive V7',
+      owner: 'Keep the XDrive owner',
+      message: 'Legacy fit notes.',
+      updates: []
+    },
+    { id: 'question-demonstration-done', title: 'Retired question' },
+    { id: 'existing-team-card', title: 'Team card', lane: 'complete' }
+  ] });
+  assert.equal(result.cards[0].owner, 'Keep the XDrive owner');
+  assert.equal(result.cards[0].title, 'Fit-test the XDrive Flow V10 prototype');
+  assert.ok(!result.cards.some((card) => card.id === 'a-legacy-xdrive-card' || card.id === 'question-demonstration-done'));
+  assert.equal(result.cards.find((card) => card.id === 'existing-team-card').lane, 'complete');
+  assert.ok(result.cards.some((card) => card.id === 'complete-xdrive-v7-cad-viewer' && card.lane === 'complete'));
+  assert.match(js, /link\.href = 'build-readiness-2026-11-27\.html'/);
 });
 
 test('the locked lean spatial workspace direction is a Current sprint card', () => {

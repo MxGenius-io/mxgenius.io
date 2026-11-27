@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Operations Center · MXGenius</title>
   <meta name="description" content="One authenticated view for MXGenius customer operations, devices, delivery, reports, readiness, provider settings, feedback, and access rules">
-  <link rel="stylesheet" href="operations-center.css?v=10">
+  <link rel="stylesheet" href="operations-center.css?v=11">
+  <link rel="stylesheet" href="assets/vendor/pdfjs-6.5.438/text-layer.css">
   <link rel="stylesheet" href="guided-tooltip.css?v=7">
   <style id="auth-gate">body { visibility: hidden; }</style>
   <script src="https://alcdn.msauth.net/browser/2.38.2/js/msal-browser.min.js" crossorigin="anonymous"></script>
@@ -62,6 +63,72 @@
       </header>
 
       <div class="highlights-grid">
+        <article class="highlight-card highlight-card--current" data-build-update="2026-11-27" aria-labelledby="xdrive-current-title">
+          <div class="highlight-current__lead">
+            <div class="highlight-current__copy">
+              <p class="eyebrow">Proposal for review · November 27, 2026</p>
+              <h3 id="xdrive-current-title">XDrive Flow is the proposed V1</h3>
+              <p>We compared X-Rib, Flow, and Arc with one goal: turn the strongest design into specifications another shop could build from. Flow is the design we carried forward into the first full fit kit.</p>
+              <p>Ergonomics and airflow tipped the comparison toward Flow, along with the angle the unit rests at and how easily the screen can be read.</p>
+              <p><strong>Current sprint.</strong> The next gate is the V10 fit test. The kit is laid out across nine plates. We’ll use carbon-fiber-reinforced printed chassis pieces to check spacing, front-array fit, flex-seal compression, and service access while the ⅛-inch collet is pending.</p>
+              <div class="highlight-card__actions">
+                <a href="#xdrive-guides-title">Read the guides here</a>
+                <a href="build-readiness-2026-11-27.html">Full build report</a>
+                <a href="3d-viewer/index.html?model=xdrive-v10-fit-kit">V10 exploded view</a>
+              </div>
+            </div>
+            <figure class="highlight-current__hero">
+              <img src="media/build/2026-11-27/flow-v1.png" width="1500" height="960" alt="Fusion model of XDrive Flow showing the rear controls, Talk paddle, and battery shoe">
+              <figcaption>XDrive Flow in Fusion · V10 fit kit</figcaption>
+            </figure>
+          </div>
+          <div class="highlight-current__gallery">
+            <figure>
+              <a href="build-readiness-2026-11-27.html"><img src="media/build/2026-11-27/design-studies.png" width="1696" height="935" alt="Fusion comparison of the X-Rib, Flow, and Arc enclosures" loading="lazy"></a>
+              <figcaption>X-Rib, Flow, and Arc design studies</figcaption>
+            </figure>
+            <figure>
+              <a href="build-readiness-2026-11-27.html#shop-heading"><img src="media/build/2026-11-27/fit-kit-plates.png" alt="Bambu Studio layout of the nine fit-kit plates" loading="lazy"></a>
+              <figcaption>Nine plates for the first fit kit</figcaption>
+            </figure>
+            <figure>
+              <a href="build-readiness-2026-11-27.html#companions-heading"><img src="media/build/2026-11-27/falcon-airframe.png" width="1111" height="795" alt="Falcon airframe CAD render with the blue-and-white bird emblem" loading="lazy"></a>
+              <figcaption>Falcon drone companion concept</figcaption>
+            </figure>
+          </div>
+
+          <section class="xdrive-guides" aria-labelledby="xdrive-guides-title" data-xdrive-guide-reader>
+            <h4 id="xdrive-guides-title">Read the prototype guides</h4>
+            <div class="xdrive-guides__choices">
+              <div class="xdrive-guides__choice">
+                <button type="button" class="button xdrive-guides__pick" data-guide-url="media/build/2026-11-27/xdrive-build-guide-review.pdf" aria-pressed="true" aria-controls="xdrive-guide-preview">Build Guide</button>
+                <p>Parts, hardware, and assembly for the 45-piece fit kit. Check real plug and cable clearance, then remove and refit the right side panel with both end panels in place.</p>
+                <a href="media/build/2026-11-27/xdrive-build-guide-review.pdf" target="_blank" rel="noopener">Open Build Guide PDF</a>
+              </div>
+              <div class="xdrive-guides__choice">
+                <button type="button" class="button xdrive-guides__pick" data-guide-url="media/build/2026-11-27/xdrive-device-guide-review.pdf" aria-pressed="false" aria-controls="xdrive-guide-preview">Device Guide</button>
+                <p>The battery shoe and Talk paddle, front equipment ports, rear display controls, fuse service, and the Sensor Bridge thermal example.</p>
+                <a href="media/build/2026-11-27/xdrive-device-guide-review.pdf" target="_blank" rel="noopener">Open Device Guide PDF</a>
+              </div>
+            </div>
+            <div class="xdrive-guide" id="xdrive-guide-preview" role="region" aria-label="Prototype guide reader">
+              <div class="xdrive-guide__controls" data-guide-controls hidden>
+                <div class="xdrive-guide__paging" role="group" aria-label="Guide pages">
+                  <button class="button" type="button" data-guide-previous>Previous</button>
+                  <label class="xdrive-guide__page-select">Page <select data-guide-pages aria-label="Guide page"></select></label>
+                  <button class="button" type="button" data-guide-next>Next</button>
+                </div>
+                <button class="button" type="button" data-guide-zoom aria-pressed="false">Zoom page</button>
+              </div>
+              <p class="xdrive-guide__message" data-guide-message hidden></p>
+              <p class="xdrive-guide__visually-hidden" data-guide-now role="status"></p>
+              <div class="xdrive-guide__viewport" data-guide-scroll tabindex="0" role="region" aria-label="Scroll the guide page" hidden>
+                <div class="xdrive-guide__page" data-guide-page></div>
+              </div>
+            </div>
+          </section>
+        </article>
+
         <article class="highlight-card highlight-card--featured" data-build-update="2026-11-09">
           <div class="highlight-video-wrap">
             <div class="highlight-media-gallery highlight-media-gallery--concepts">
@@ -74,7 +141,7 @@
             <div class="highlight-card__meta"><span>V1 build phase · November 9</span><span>Final chassis integration</span></div>
             <h3>XDrive enters V1</h3>
             <p>The architecture and major material decisions are set. The active build is fitting the complete PLA shell, flexible gasket and grip system, front array, and serviceable hardware package before the aluminum chassis is milled and connected for integrated testing.</p>
-            <div class="highlight-card__actions"><a href="build-readiness-2026-11-09.html">Current build report</a><a href="3d-viewer/index.html" target="_blank" rel="noopener">Open 3D viewer</a><a href="#readiness">Shared readiness</a></div>
+            <div class="highlight-card__actions"><a href="build-readiness-2026-11-09.html">November 9 build record</a><a href="3d-viewer/index.html" target="_blank" rel="noopener">Open 3D viewer</a><a href="#readiness">Shared readiness</a></div>
           </div>
         </article>
 
@@ -486,18 +553,6 @@
       </div>
     </section>
     <section class="operations-panel" id="panel-build" role="tabpanel" aria-labelledby="tab-build" data-panel="build" hidden>
-      <article class="highlight-card">
-        <div class="highlight-card__body">
-          <div class="highlight-card__meta"><span>Current work · November 27</span><span>Proposal for review</span></div>
-          <h3>XDrive Flow · V10 fit kit</h3>
-          <p>Review the proposed V1 design, the exploded fit kit, and the two prototype guides. Physical acceptance is pending.</p>
-          <div class="highlight-card__actions">
-            <a href="build-readiness-2026-11-27.html">Read the build update</a>
-            <a href="3d-viewer/index.html?model=xdrive-v10-fit-kit">Open the exploded view</a>
-            <a href="build-readiness-2026-11-27.html#guides-heading">Read the prototype guides</a>
-          </div>
-        </div>
-      </article>
       <iframe id="buildFrame" title="MXGenius build board" data-src="build-board.html?embed=1"></iframe>
     </section>
     <section class="operations-panel" id="panel-readiness" role="tabpanel" aria-labelledby="tab-readiness" data-panel="readiness" hidden>
@@ -627,5 +682,6 @@
   <script src="equipment-pack-workspace.js?v=12"></script>
   <script src="customer-operations.js?v=2"></script>
   <script src="operations-center.js?v=8"></script>
+  <script type="module" src="xdrive-guide-reader.js?v=1"></script>
 </body>
 </html>
