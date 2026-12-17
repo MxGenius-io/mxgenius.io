@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Operations Center · MXGenius</title>
-  <meta name="description" content="One authenticated view for MXGenius customer operations, devices, delivery, reports, readiness, provider settings, feedback, and access rules">
-  <link rel="stylesheet" href="operations-center.css?v=11">
+  <meta name="description" content="One authenticated view for MXGenius customer operations, devices, delivery, incidents, reports, readiness, provider settings, feedback, and access rules">
+  <link rel="stylesheet" href="operations-center.css?v=12">
   <link rel="stylesheet" href="assets/vendor/pdfjs-6.5.438/text-layer.css">
   <link rel="stylesheet" href="guided-tooltip.css?v=7">
   <style id="auth-gate">body { visibility: hidden; }</style>
@@ -28,7 +28,7 @@
       <div>
         <p class="eyebrow">One operational record</p>
         <h1 id="operationsTitle">Operations Center</h1>
-        <p>R&amp;D highlights, customer operations, delivery health, reports, readiness, provider settings, feedback, and access controls stay one tab away.</p>
+        <p>R&amp;D highlights, customer operations, delivery health, incidents, reports, readiness, provider settings, feedback, and access controls stay one tab away.</p>
       </div>
       <div class="operations-posture" aria-label="Operations center posture">
         <span><i></i> Authenticated workspace</span>
@@ -46,6 +46,7 @@
       <button type="button" role="tab" id="tab-feedback" aria-controls="panel-feedback" aria-selected="false" data-tab="feedback">Feedback</button>
       <button type="button" role="tab" id="tab-settings" aria-controls="panel-settings" aria-selected="false" data-tab="settings">Settings</button>
       <button type="button" role="tab" id="tab-access" aria-controls="panel-access" aria-selected="false" data-tab="access">Access</button>
+      <button type="button" role="tab" id="tab-incidents" aria-controls="panel-incidents" aria-selected="false" data-tab="incidents">Incidents</button>
       <button class="operations-tab--deprecated" type="button" role="tab" id="tab-reports" aria-controls="panel-reports" aria-selected="false" data-tab="reports"><span>Reports</span><span class="operations-tab__status">Deprecated</span></button>
     </nav>
 
@@ -385,6 +386,63 @@
         </article>
       </div>
     </section>
+    <section class="operations-panel access-panel incident-panel" id="panel-incidents" role="tabpanel" aria-labelledby="tab-incidents" data-panel="incidents" hidden>
+      <header class="access-heading">
+        <div>
+          <p class="eyebrow">Incident register</p>
+          <h2>Incidents</h2>
+          <p id="incidentStatus" role="status">Loading incident reports…</p>
+        </div>
+        <div class="incident-actions">
+          <button class="button" type="button" id="incidentRefresh">Refresh</button>
+          <button class="button button--primary" type="button" id="incidentAdd" aria-expanded="false" aria-controls="incidentForm" disabled>Add incident</button>
+        </div>
+      </header>
+      <form class="incident-form" id="incidentForm" hidden>
+        <label>Incident title<input name="title" required maxlength="140" autocomplete="off"></label>
+        <label>Incident date<input name="date" type="date" required></label>
+        <label>Summary<textarea name="summary" rows="3" maxlength="700" required></textarea></label>
+        <label>Decision needed (optional)<input name="decision" maxlength="240" autocomplete="off"></label>
+        <label>Report PDF (up to 50 MB)<input name="report" type="file" accept="application/pdf,.pdf" required></label>
+        <div class="incident-actions">
+          <button class="button button--primary" type="submit">Save incident</button>
+          <button class="button" type="button" id="incidentCancel">Cancel</button>
+          <span role="status" id="incidentProgress"></span>
+        </div>
+      </form>
+      <div id="incidentList"></div>
+      <template id="incidentCard">
+        <article class="incident-card">
+          <div class="incident-meta">
+            <strong class="eyebrow" data-number></strong>
+            <time></time>
+            <span data-size></span>
+          </div>
+          <h3></h3>
+          <p data-summary></p>
+          <div class="incident-decision" hidden><strong>Decision needed</strong><p></p></div>
+          <div class="incident-actions">
+            <button class="button button--primary" type="button" data-read>Read report</button>
+            <button class="button" type="button" data-download>Download PDF</button>
+            <span role="status"></span>
+          </div>
+        </article>
+      </template>
+      <dialog class="incident-reader" aria-labelledby="incidentReaderTitle">
+        <header class="incident-actions">
+          <strong id="incidentReaderTitle"></strong>
+          <form method="dialog"><button type="submit" class="button" autofocus>Close</button></form>
+        </header>
+        <div class="incident-actions">
+          <button class="button" type="button" data-prev>Previous</button>
+          <span data-page role="status"></span>
+          <button class="button" type="button" data-next>Next</button>
+          <button class="button" type="button" data-zoom aria-pressed="false">Zoom</button>
+        </div>
+        <div class="incident-paper" tabindex="0" role="region" aria-label="Report page"><div></div></div>
+      </dialog>
+    </section>
+
     <section class="operations-panel" id="panel-reports" role="tabpanel" aria-labelledby="tab-reports" data-panel="reports" hidden>
       <iframe id="reportsFrame" title="MXGenius reports" src="progress.html?embed=1&amp;release=tracker-eol"></iframe>
     </section>
@@ -681,7 +739,7 @@
   <script src="guided-tooltip.js?v=12"></script>
   <script src="equipment-pack-workspace.js?v=12"></script>
   <script src="customer-operations.js?v=2"></script>
-  <script src="operations-center.js?v=8"></script>
+  <script src="operations-center.js?v=9"></script>
   <script type="module" src="xdrive-guide-reader.js?v=1"></script>
 </body>
 </html>

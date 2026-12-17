@@ -18,7 +18,8 @@ test('Operations Center is the one Settings workspace destination and R&D Highli
   assert.doesNotMatch(dashboard, /<option value="(?:build-board|integration-readiness|feature-catalog|progress|feedback|feedback-admin)\.html">/);
   assert.match(html, /id="tab-highlights"[\s\S]*aria-selected="true"/);
   assert.ok(html.indexOf('id="tab-highlights"') < html.indexOf('id="tab-reports"'));
-  assert.ok(html.indexOf('id="tab-access"') < html.indexOf('id="tab-reports"'));
+  const order = [...html.matchAll(/data-tab="([^"]+)"/g)].map(([, key]) => key);
+  assert.deepEqual(order.slice(-3), ['access', 'incidents', 'reports']);
   assert.match(html, /id="reportsFrame"[^>]+src="progress\.html\?embed=1&amp;release=tracker-eol"/);
   assert.match(html, /class="operations-tab--deprecated"[^>]+id="tab-reports"[\s\S]*?<span class="operations-tab__status">Deprecated<\/span>/);
   assert.match(css, /\.operations-tabs \.operations-tab--deprecated\[aria-selected="true"\]/);
@@ -27,12 +28,12 @@ test('Operations Center is the one Settings workspace destination and R&D Highli
   assert.match(js, /frame\.id === 'readinessFrame'/);
   assert.match(js, /\.workspace-header \.header-actions > a \{ display: none !important; \}/);
   assert.match(js, /\.workspace-header \.header-actions \{[\s\S]*justify-content: flex-end !important/);
-  assert.match(html, /src="operations-center\.js\?v=8"/);
+  assert.match(html, /src="operations-center\.js\?v=9"/);
   assert.match(js, /activate\(requestedTab \|\| 'highlights'/);
 });
 
 test('the consolidated tabs preserve every existing operational workspace', () => {
-  for (const tab of ['highlights', 'reports', 'customers', 'build', 'readiness', 'features', 'patents', 'feedback', 'settings', 'access']) {
+  for (const tab of ['highlights', 'reports', 'customers', 'build', 'readiness', 'features', 'patents', 'feedback', 'settings', 'access', 'incidents']) {
     assert.match(html, new RegExp(`data-tab="${tab}"`));
     assert.match(html, new RegExp(`data-panel="${tab}"`));
   }
@@ -43,6 +44,63 @@ test('the consolidated tabs preserve every existing operational workspace', () =
   assert.match(js, /feedback\.html\?embed=1/);
   assert.match(css, /max-width: 1180px/);
   assert.match(css, /@media \(max-width: 760px\)/);
+});
+
+test('Incidents loads on demand and keeps report files out of the public shell', async () => {
+  assert.match(html, /id="tab-incidents" aria-controls="panel-incidents"/);
+  assert.match(html, /id="panel-incidents" role="tabpanel" aria-labelledby="tab-incidents" data-panel="incidents" hidden/);
+  assert.match(js, /if \(next === 'incidents'\)[\s\S]*?import\('\.\/operations-incidents\.js\?v=1'\)/);
+  const source = await readFile(new URL('../operations-incidents.js', import.meta.url), 'utf8');
+  assert.match(source, /api\.getAsset\(key, asset.id, session\)/);
+  assert.doesNotMatch(source, /innerHTML|localStorage|sessionStorage|fetch\(/);
+  assert.doesNotMatch(html + source, /data:application\/pdf|incident[^'"\n]*\.pdf["']\s*target=/i);
+});
+
+test('incident upload is versioned, retryable and deduplicated in the signed-in workspace', async () => {
+  const { addIncident } = await import('../operations-incidents.js');
+  const session = { correlationId: 'test' };
+  const details = { title: 'Review', summary: 'Example', date: '2026-01-01', decision: '' };
+  const file = new File(['%PDF-1.7\nexample'], 'report.pdf', { type: 'application/pdf' });
+  const state = { workspace: null, assets: [] };
+  let conflict = true;
+  const api = {
+    get(name, auth) {
+      assert.equal(name, 'operations-incidents');
+      assert.equal(auth, session);
+      return state;
+    },
+    save(name, { document, expectedVersion, session: auth }) {
+      assert.equal(name, 'operations-incidents');
+      assert.equal(auth, session);
+      assert.equal(expectedVersion, state.workspace?.version || 0);
+      if (expectedVersion && conflict) {
+        conflict = false;
+        state.workspace.version++;
+        throw Object.assign(new Error('conflict'), { status: 409 });
+      }
+      state.workspace = { document, version: expectedVersion + 1 };
+      return state;
+    },
+    async uploadAsset(name, pdf, { section, session: auth }) {
+      assert.equal(name, 'operations-incidents');
+      assert.equal(auth, session);
+      assert.equal(section, 'reports');
+      const hash = await crypto.subtle.digest('SHA-256', await pdf.arrayBuffer());
+      const asset = { id: String(state.assets.length + 1), section_key: section, content_hash: 'sha256:' + Buffer.from(hash).toString('hex') };
+      state.assets.push(asset);
+      return { asset };
+    }
+  };
+  await assert.rejects(addIncident(api, session, details, new File(['wrong'], 'no.pdf')), /Choose a PDF/);
+  assert.equal(state.workspace, null);
+  await assert.rejects(addIncident(api, session, details, file), { status: 409 });
+  const result = await addIncident(api, session, details, file);
+  assert.deepEqual(result.workspace.document.incidents, [{ ...details, assetId: '1', number: 1 }]);
+  await assert.rejects(addIncident(api, session, details, file), /already in the register/);
+  assert.equal(state.assets.length, 1);
+  const second = new File(['%PDF-1.7\nsecond'], 'second.pdf', { type: 'application/pdf' });
+  await addIncident(api, session, details, second);
+  assert.deepEqual(state.workspace.document.incidents.map(item => item.number), [2, 1]);
 });
 
 test('embedded Build keeps its save controls visible for persistent checklist updates', () => {

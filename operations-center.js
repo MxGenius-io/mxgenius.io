@@ -5,6 +5,7 @@
   const validTabs = new Set(tabs.map((tab) => tab.dataset.tab));
   const labels = {
     highlights: 'R&D highlights ready',
+    incidents: 'Incident register active',
     reports: 'Deprecated reports archive open',
     customers: 'Customer operations active',
     build: 'Build board active',
@@ -19,6 +20,7 @@
   let accessLoaded = false;
   let customersLoaded = false;
   let settingsLoaded = false;
+  let incidentRegister;
 
   function embeddedStyle(frame) {
     const canvas = frame.id === 'reportsFrame' ? '#0f172a' : 'transparent';
@@ -108,6 +110,18 @@
     });
     if (next !== 'highlights') highlightVideos.forEach((video) => video.pause());
     if (stateLabel) stateLabel.textContent = labels[next];
+    if (next === 'incidents') {
+      const tab = document.getElementById('tab-incidents');
+      const nav = tab.parentElement;
+      nav.scrollLeft = tab.offsetLeft - (nav.clientWidth - tab.offsetWidth) / 2;
+      incidentRegister ??= import('./operations-incidents.js?v=1')
+        .then(({ mountIncidents }) => mountIncidents(document.getElementById('panel-incidents'), withSession))
+        .catch(() => {
+          incidentRegister = null;
+          document.getElementById('incidentStatus').textContent = 'Unable to load Incidents. Refresh to try again.';
+          document.getElementById('incidentRefresh').onclick = () => location.reload();
+        });
+    }
     if (next === 'access' && !accessLoaded) void refreshAccess();
     if (next === 'settings' && !settingsLoaded) void refreshJetNetConnection();
     if (next === 'customers' && !customersLoaded) {
