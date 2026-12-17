@@ -28,7 +28,7 @@ test('Operations Center is the one Settings workspace destination and R&D Highli
   assert.match(js, /frame\.id === 'readinessFrame'/);
   assert.match(js, /\.workspace-header \.header-actions > a \{ display: none !important; \}/);
   assert.match(js, /\.workspace-header \.header-actions \{[\s\S]*justify-content: flex-end !important/);
-  assert.match(html, /src="operations-center\.js\?v=11"/);
+  assert.match(html, /src="operations-center\.js\?v=12"/);
   assert.match(js, /activate\(requestedTab \|\| 'highlights'/);
 });
 
@@ -52,7 +52,7 @@ test('Incidents uses the R&D inline PDF reader below its summary', async () => {
   const panel = html.slice(html.indexOf('id="panel-incidents"'), html.indexOf('id="panel-reports"'));
   assert.match(panel, /aria-labelledby="tab-incidents" data-panel="incidents" hidden/);
   assert.match(panel, /data-summary[\s\S]*data-guide-controls[\s\S]*data-guide-page/);
-  assert.doesNotMatch(panel, /<dialog|Read report|Add incident|Download PDF/);
+  assert.doesNotMatch(panel, /<dialog|<form|<input|Read report|Add incident|Download PDF|Refresh/);
   for (const control of ['previous', 'pages', 'next', 'zoom', 'scroll', 'page']) {
     assert.equal((html.match(new RegExp('data-guide-' + control + '\\b', 'g')) || []).length, 2);
   }
@@ -60,7 +60,7 @@ test('Incidents uses the R&D inline PDF reader below its summary', async () => {
   assert.match(reader, /export function mountReader\(reader\)/);
   assert.match(source, /mountReader\(reader\)/);
   assert.match(source, /withSession\(session => api\.get\(key, session\)\)/);
-  assert.doesNotMatch(source, /localStorage|sessionStorage|fetch\(|innerHTML|\.getDocument\(/);
+  assert.doesNotMatch(source, /localStorage|sessionStorage|fetch\(|innerHTML|\.getDocument\(|\.save\(|\.uploadAsset\(/);
 });
 
 test('incident preview only accepts bytes matching the original private PDF', async () => {

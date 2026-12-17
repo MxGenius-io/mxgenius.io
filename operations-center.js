@@ -114,7 +114,7 @@
       const tab = document.getElementById('tab-incidents');
       const nav = tab.parentElement;
       nav.scrollLeft = tab.offsetLeft - (nav.clientWidth - tab.offsetWidth) / 2;
-      incidentRegister ??= import('./operations-incidents.js?v=3')
+      incidentRegister ??= import('./operations-incidents.js?v=4')
         .then(({ mountIncidents }) => mountIncidents(document.getElementById('panel-incidents'), withSession))
         .catch(() => {
           incidentRegister = null;

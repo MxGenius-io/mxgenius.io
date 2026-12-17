@@ -30,53 +30,12 @@ export async function mountIncidents(panel, withSession) {
   reader.querySelector('[data-decision]').textContent = record.decision || '';
   reader.hidden = false;
 
-  async function display(bytes) {
-    const { mountReader } = await import('./xdrive-guide-reader.js?v=2');
-    const pdf = await verifiedPdf(bytes, asset);
-    const url = URL.createObjectURL(pdf);
-    pick.dataset.guideUrl = link.href = url;
-    link.hidden = false;
-    pick.disabled = false;
-    status.hidden = true;
-    mountReader(reader);
-  }
-
-  // Keep the small report in the same private, versioned document as its summary.
-  if (record.pdfBase64) {
-    await display(Uint8Array.from(atob(record.pdfBase64), c => c.charCodeAt(0)));
-    return;
-  }
-  try {
-    const pdf = await withSession(session => api.getAsset(key, asset.id, session));
-    await display(await pdf.arrayBuffer());
-  } catch (error) {
-    if (error.status !== 502) throw error;
-    // Restore a failed asset read only from a byte-for-byte match of the saved PDF.
-    const restore = panel.querySelector('[data-restore]');
-    status.textContent = 'The original PDF is unavailable. Select the matching PDF to restore the preview.';
-    restore.hidden = false;
-    restore.onchange = async () => {
-      const file = restore.files[0];
-      if (!file) return;
-      restore.disabled = true;
-      try {
-        if (file.size !== asset.byte_size || file.size > 350000) throw new Error('Select the matching small report PDF.');
-        const bytes = new Uint8Array(await file.arrayBuffer());
-        await verifiedPdf(bytes, asset);
-        const pdfBase64 = btoa(Array.from(bytes, b => String.fromCharCode(b)).join(''));
-        const incidents = workspace.document.incidents.map(item => item === record ? { ...item, pdfBase64 } : item);
-        const saved = await withSession(session => api.save(key, {
-          title: workspace.title, status: workspace.status, expectedVersion: workspace.version,
-          document: { ...workspace.document, incidents }
-        }, session));
-        if (saved.workspace?.document?.incidents?.[0]?.pdfBase64 !== pdfBase64) throw new Error('Refresh the report to verify the saved PDF.');
-        restore.hidden = true;
-        await display(bytes);
-      } catch (error) {
-        status.textContent = error.message;
-        restore.value = '';
-        restore.disabled = false;
-      }
-    };
-  }
+  const { mountReader } = await import('./xdrive-guide-reader.js?v=2');
+  const bytes = Uint8Array.from(atob(record.pdfBase64), char => char.charCodeAt(0));
+  const pdf = await verifiedPdf(bytes, asset);
+  pick.dataset.guideUrl = link.href = URL.createObjectURL(pdf);
+  link.hidden = false;
+  pick.disabled = false;
+  status.hidden = true;
+  mountReader(reader);
 }
