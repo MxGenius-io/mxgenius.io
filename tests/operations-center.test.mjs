@@ -1,6 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import vm from 'node:vm';
 import { readFile, readdir } from 'node:fs/promises';
 
 const html = await readFile(new URL('../operations-center.html', import.meta.url), 'utf8');
@@ -29,7 +28,7 @@ test('Operations Center is the one Settings workspace destination and R&D Highli
   assert.match(js, /frame\.id === 'readinessFrame'/);
   assert.match(js, /\.workspace-header \.header-actions > a \{ display: none !important; \}/);
   assert.match(js, /\.workspace-header \.header-actions \{[\s\S]*justify-content: flex-end !important/);
-  assert.match(html, /src="operations-center\.js\?v=10"/);
+  assert.match(html, /src="operations-center\.js\?v=11"/);
   assert.match(js, /activate\(requestedTab \|\| 'highlights'/);
 });
 
@@ -47,101 +46,31 @@ test('the consolidated tabs preserve every existing operational workspace', () =
   assert.match(css, /@media \(max-width: 760px\)/);
 });
 
-test('Incidents loads on demand and keeps report files out of the public shell', async () => {
-  assert.match(html, /id="tab-incidents" aria-controls="panel-incidents"/);
-  assert.match(html, /id="panel-incidents" role="tabpanel" aria-labelledby="tab-incidents" data-panel="incidents" hidden/);
-  assert.match(js, /if \(next === 'incidents'\)[\s\S]*?import\('\.\/operations-incidents\.js\?v=2'\)/);
+test('Incidents uses the R&D inline PDF reader below its summary', async () => {
   const source = await readFile(new URL('../operations-incidents.js', import.meta.url), 'utf8');
-  assert.match(source, /api\.getAsset\(key, asset.id, session\)/);
-  assert.doesNotMatch(source, /innerHTML|localStorage|sessionStorage|fetch\(/);
-  assert.doesNotMatch(html + source, /data:application\/pdf|incident[^'"\n]*\.pdf["']\s*target=/i);
+  const reader = await readFile(new URL('../xdrive-guide-reader.js', import.meta.url), 'utf8');
+  const panel = html.slice(html.indexOf('id="panel-incidents"'), html.indexOf('id="panel-reports"'));
+  assert.match(panel, /aria-labelledby="tab-incidents" data-panel="incidents" hidden/);
+  assert.match(panel, /data-summary[\s\S]*data-guide-controls[\s\S]*data-guide-page/);
+  assert.doesNotMatch(panel, /<dialog|Read report|Add incident|Download PDF/);
+  for (const control of ['previous', 'pages', 'next', 'zoom', 'scroll', 'page']) {
+    assert.equal((html.match(new RegExp('data-guide-' + control + '\\b', 'g')) || []).length, 2);
+  }
+  assert.match(source, /import\('\.\/xdrive-guide-reader\.js\?v=2'\)/);
+  assert.match(reader, /export function mountReader\(reader\)/);
+  assert.match(source, /mountReader\(reader\)/);
+  assert.match(source, /withSession\(session => api\.get\(key, session\)\)/);
+  assert.doesNotMatch(source, /localStorage|sessionStorage|fetch\(|innerHTML|\.getDocument\(/);
 });
 
-test('incident upload is versioned, retryable and deduplicated in the signed-in workspace', async () => {
-  const { addIncident } = await import('../operations-incidents.js');
-  const session = { correlationId: 'test' };
-  const details = { title: 'Review', summary: 'Example', date: '2026-01-01', decision: '' };
-  const file = new File(['%PDF-1.7\nexample'], 'report.pdf', { type: 'application/pdf' });
-  const state = { workspace: null, assets: [] };
-  let conflict = true;
-  const api = {
-    get(name, auth) {
-      assert.equal(name, 'operations-incidents');
-      assert.equal(auth, session);
-      return state;
-    },
-    save(name, { document, expectedVersion }, auth) {
-      assert.equal(name, 'operations-incidents');
-      assert.equal(auth, session);
-      assert.equal(expectedVersion, state.workspace?.version || 0);
-      if (expectedVersion && conflict) {
-        conflict = false;
-        state.workspace.version++;
-        throw Object.assign(new Error('conflict'), { status: 409 });
-      }
-      state.workspace = { document, version: expectedVersion + 1 };
-      return state;
-    },
-    async uploadAsset(name, pdf, { section, session: auth }) {
-      assert.equal(name, 'operations-incidents');
-      assert.equal(auth, session);
-      assert.equal(section, 'reports');
-      const hash = await crypto.subtle.digest('SHA-256', await pdf.arrayBuffer());
-      const asset = { id: String(state.assets.length + 1), section_key: section, content_hash: 'sha256:' + Buffer.from(hash).toString('hex') };
-      state.assets.push(asset);
-      return { asset };
-    }
-  };
-  await assert.rejects(addIncident(api, session, details, new File(['wrong'], 'no.pdf')), /Choose a PDF/);
-  assert.equal(state.workspace, null);
-  await assert.rejects(addIncident(api, session, details, file), { status: 409 });
-  const result = await addIncident(api, session, details, file);
-  assert.deepEqual(result.workspace.document.incidents, [{ ...details, assetId: '1', number: 1 }]);
-  await assert.rejects(addIncident(api, session, details, file), /already in the register/);
-  assert.equal(state.assets.length, 1);
-  const second = new File(['%PDF-1.7\nsecond'], 'second.pdf', { type: 'application/pdf' });
-  await addIncident(api, session, details, second);
-  assert.deepEqual(state.workspace.document.incidents.map(item => item.number), [2, 1]);
-});
-
-test('the real workspace client authenticates the entire first incident save and readback', async () => {
-  const { addIncident } = await import('../operations-incidents.js');
-  const clientSource = await readFile(new URL('../application-client.js', import.meta.url), 'utf8');
-  const session = { accessToken: 'example-token', organizationId: 'example-org' };
-  const file = new File(['%PDF-1.7\nexample'], 'report.pdf', { type: 'application/pdf' });
-  const hash = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
-  const asset = { id: 'a1', section_key: 'reports', content_hash: 'sha256:' + Buffer.from(hash).toString('hex') };
-  const methods = [];
-  const state = { workspace: null, assets: [] };
-  const context = {
-    Blob, URL, URLSearchParams, MXGENIUS_CONFIG: {},
-    fetch: async (url, { headers, method, body }) => {
-      assert.equal(headers.Authorization, 'Bearer example-token');
-      assert.equal(headers['X-MXG-Organization-ID'], session.organizationId);
-      assert.ok(url.startsWith('/api/project-workspaces/operations-incidents'));
-      methods.push(method);
-      if (method === 'PUT') {
-        const save = JSON.parse(body);
-        assert.equal(save.expected_version, state.workspace?.version || 0);
-        state.workspace = { version: save.expected_version + 1, document: save.document };
-      }
-      if (method === 'POST') {
-        assert.equal(body, file);
-        assert.match(url, /section=reports/);
-        state.assets.push(asset);
-        return Response.json({ asset });
-      }
-      if (url.endsWith('/assets/a1/content')) return new Response(file);
-      return Response.json(state);
-    }
-  };
-  vm.runInNewContext(clientSource, context);
-  const api = context.MXApplicationClient.projectWorkspaces;
-  const result = await addIncident(api, session, { title: 'Review', date: '2026-01-01', summary: 'Sample' }, file);
-  const entry = result.workspace.document.incidents[0];
-  const saved = await api.getAsset('operations-incidents', entry.assetId, session);
-  assert.equal(await saved.text(), await file.text());
-  assert.deepEqual(methods, ['GET', 'PUT', 'POST', 'PUT', 'GET']);
+test('incident preview only accepts bytes matching the original private PDF', async () => {
+  const { verifiedPdf } = await import('../operations-incidents.js');
+  const bytes = new TextEncoder().encode('%PDF-example');
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  const asset = { media_type: 'application/pdf', content_hash: 'sha256:' + Buffer.from(digest).toString('hex') };
+  assert.equal(await (await verifiedPdf(bytes, asset)).text(), '%PDF-example');
+  await assert.rejects(verifiedPdf(bytes.slice(1), asset), /does not match/);
+  await assert.rejects(verifiedPdf(bytes, { ...asset, media_type: 'text/html' }), /does not match/);
 });
 
 test('embedded Build keeps its save controls visible for persistent checklist updates', () => {

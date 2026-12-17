@@ -9,7 +9,7 @@ function loadLibrary() {
   return libraryPromise;
 }
 
-function mountReader(reader) {
+export function mountReader(reader) {
   const guideButtons = [...reader.querySelectorAll('button[data-guide-url]')];
   const status = reader.querySelector('[data-guide-now]');
   const controls = reader.querySelector('[data-guide-controls]');

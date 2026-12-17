@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Operations Center · MXGenius</title>
   <meta name="description" content="One authenticated view for MXGenius customer operations, devices, delivery, incidents, reports, readiness, provider settings, feedback, and access rules">
-  <link rel="stylesheet" href="operations-center.css?v=12">
+  <link rel="stylesheet" href="operations-center.css?v=13">
   <link rel="stylesheet" href="assets/vendor/pdfjs-6.5.438/text-layer.css">
   <link rel="stylesheet" href="guided-tooltip.css?v=7">
   <style id="auth-gate">body { visibility: hidden; }</style>
@@ -386,61 +386,33 @@
         </article>
       </div>
     </section>
-    <section class="operations-panel access-panel incident-panel" id="panel-incidents" role="tabpanel" aria-labelledby="tab-incidents" data-panel="incidents" hidden>
-      <header class="access-heading">
-        <div>
-          <p class="eyebrow">Incident register</p>
-          <h2>Incidents</h2>
-          <p id="incidentStatus" role="status">Loading incident reports…</p>
-        </div>
-        <div class="incident-actions">
-          <button class="button" type="button" id="incidentRefresh">Refresh</button>
-          <button class="button button--primary" type="button" id="incidentAdd" aria-expanded="false" aria-controls="incidentForm" disabled>Add incident</button>
-        </div>
-      </header>
-      <form class="incident-form" id="incidentForm" hidden>
-        <label>Incident title<input name="title" required maxlength="140" autocomplete="off"></label>
-        <label>Incident date<input name="date" type="date" required></label>
-        <label>Summary<textarea name="summary" rows="3" maxlength="700" required></textarea></label>
-        <label>Decision needed (optional)<input name="decision" maxlength="240" autocomplete="off"></label>
-        <label>Report PDF (up to 50 MB)<input name="report" type="file" accept="application/pdf,.pdf" required></label>
-        <div class="incident-actions">
-          <button class="button button--primary" type="submit">Save incident</button>
-          <button class="button" type="button" id="incidentCancel">Cancel</button>
-          <span role="status" id="incidentProgress"></span>
-        </div>
-      </form>
-      <div id="incidentList"></div>
-      <template id="incidentCard">
-        <article class="incident-card">
-          <div class="incident-meta">
-            <strong class="eyebrow" data-number></strong>
-            <time></time>
-            <span data-size></span>
-          </div>
-          <h3></h3>
+    <section class="operations-panel incident-panel" id="panel-incidents" role="tabpanel" aria-labelledby="tab-incidents" data-panel="incidents" hidden>
+      <p id="incidentStatus" role="status">Loading incident report…</p>
+      <input type="file" data-restore accept=".pdf,application/pdf" aria-label="Restore original report PDF" hidden>
+      <article class="xdrive-guides" aria-label="Incident report" hidden>
+        <p class="eyebrow"></p>
+        <div class="xdrive-guides__choice">
+          <button type="button" class="button xdrive-guides__pick" data-guide-url aria-pressed="true" aria-controls="incident-preview" disabled>Incident report</button>
           <p data-summary></p>
-          <div class="incident-decision" hidden><strong>Decision needed</strong><p></p></div>
-          <div class="incident-actions">
-            <button class="button button--primary" type="button" data-read>Read report</button>
-            <button class="button" type="button" data-download>Download PDF</button>
-            <span role="status"></span>
-          </div>
-        </article>
-      </template>
-      <dialog class="incident-reader" aria-labelledby="incidentReaderTitle">
-        <header class="incident-actions">
-          <strong id="incidentReaderTitle"></strong>
-          <form method="dialog"><button type="submit" class="button" autofocus>Close</button></form>
-        </header>
-        <div class="incident-actions">
-          <button class="button" type="button" data-prev>Previous</button>
-          <span data-page role="status"></span>
-          <button class="button" type="button" data-next>Next</button>
-          <button class="button" type="button" data-zoom aria-pressed="false">Zoom</button>
+          <p data-decision></p>
+          <a target="_blank" rel="noopener" hidden>Open report PDF</a>
         </div>
-        <div class="incident-paper" tabindex="0" role="region" aria-label="Report page"><div></div></div>
-      </dialog>
+        <div class="xdrive-guide" id="incident-preview" role="region" aria-label="Incident report reader">
+          <div class="xdrive-guide__controls" data-guide-controls hidden>
+            <div class="xdrive-guide__paging" role="group" aria-label="Report pages">
+              <button class="button" type="button" data-guide-previous>Previous</button>
+              <label class="xdrive-guide__page-select">Page <select data-guide-pages aria-label="Report page"></select></label>
+              <button class="button" type="button" data-guide-next>Next</button>
+            </div>
+            <button class="button" type="button" data-guide-zoom aria-pressed="false">Zoom page</button>
+          </div>
+          <p class="xdrive-guide__message" data-guide-message hidden></p>
+          <p class="xdrive-guide__visually-hidden" data-guide-now role="status"></p>
+          <div class="xdrive-guide__viewport" data-guide-scroll tabindex="0" role="region" aria-label="Scroll the report page" hidden>
+            <div class="xdrive-guide__page" data-guide-page></div>
+          </div>
+        </div>
+      </article>
     </section>
 
     <section class="operations-panel" id="panel-reports" role="tabpanel" aria-labelledby="tab-reports" data-panel="reports" hidden>
@@ -739,7 +711,7 @@
   <script src="guided-tooltip.js?v=12"></script>
   <script src="equipment-pack-workspace.js?v=12"></script>
   <script src="customer-operations.js?v=2"></script>
-  <script src="operations-center.js?v=10"></script>
-  <script type="module" src="xdrive-guide-reader.js?v=1"></script>
+  <script src="operations-center.js?v=11"></script>
+  <script type="module" src="xdrive-guide-reader.js?v=2"></script>
 </body>
 </html>

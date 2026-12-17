@@ -228,66 +228,12 @@ button, input, select, textarea { font: inherit; }
 .xdrive-guide__visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .access-panel { max-width: 1080px; min-height: 0; margin: 0 auto; padding: clamp(22px, 4vw, 42px); }
-.incident-panel .access-heading, .incident-actions, .incident-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
-.incident-card, .incident-form {
-  margin-top: 22px;
-  padding: clamp(16px, 3vw, 28px);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  background: var(--surface);
-  overflow-wrap: anywhere;
-}
-.incident-meta, .incident-actions [role="status"] { color: var(--muted); font-size: .86rem; }
-.incident-meta strong { margin: 0 6px 0 0; }
-.incident-meta [data-size] { margin-left: auto; }
-.incident-card h3 { font-size: clamp(1.2rem, 2.6vw, 1.55rem); margin: 14px 0 6px; }
-.incident-card p { margin: 0; line-height: 1.55; }
-.incident-card [data-summary] { max-width: 78ch; color: #bdcbe0; white-space: pre-line; }
-.incident-card .incident-actions { margin-top: 22px; }
-.incident-decision { margin-top: 18px; border-left: 3px solid #fbbf24; background: #fbbf240a; padding: 12px 16px; }
-.incident-decision strong { display: block; color: #fcd475; font-size: .84rem; margin-bottom: 4px; }
-.incident-form, .incident-form label { display: grid; gap: 14px; }
-.incident-form label { gap: 6px; font-size: .92rem; font-weight: 600; min-width: 0; }
-.incident-form :is(input, textarea) {
-  width: 100%;
-  min-width: 0;
-  padding: 10px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  color: var(--text);
-  background: var(--canvas);
-  font-size: 1rem;
-  font-weight: 400;
-}
-.incident-reader {
-  width: min(950px, 96vw);
-  max-width: none;
-  max-height: 96dvh;
-  padding: 14px;
-  background: var(--surface);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-}
-.incident-reader::backdrop { background: rgba(2, 6, 16, .85); }
-.incident-reader header { flex-wrap: nowrap; justify-content: space-between; overflow-wrap: anywhere; }
-.incident-reader > div.incident-actions { margin: 10px auto; justify-content: center; }
-.incident-reader [data-zoom][aria-pressed="true"] { color: var(--cyan); border-color: var(--cyan); }
-.incident-paper { height: 70dvh; overflow: auto; background: var(--canvas); }
-.incident-paper > div { position: relative; margin: auto; background: #fff; color-scheme: light; }
-.incident-paper canvas { display: block; width: 100%; height: 100%; }
-.incident-panel :focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
-@media (max-width: 540px) {
-  .incident-panel { padding: 16px; }
-  .incident-panel .incident-actions { gap: 7px; }
-  .incident-panel .button { padding: 8px 10px; font-size: .88rem; }
-  .incident-paper { height: 60dvh; }
-}
+.operations-panel.incident-panel { max-width: 1080px; min-height: 0; margin: 0 auto; }
+.incident-panel > :is(input, p) { margin: 18px 24px; }
+.incident-panel .eyebrow { margin-bottom: 12px; }
+.incident-panel .xdrive-guides__choice p { margin: 8px 0 0; line-height: 1.5; color: #bdcbe0; }
+.incident-panel .xdrive-guides__choice [data-decision] { color: var(--text); font-weight: 600; }
+.incident-panel .xdrive-guide__page { margin: auto; }
 .access-heading { display: flex; align-items: start; justify-content: space-between; gap: 24px; }
 .access-heading h2 { margin: 0; font-size: 1.75rem; }
 .access-heading p:not(.eyebrow) { max-width: 720px; margin: 8px 0 0; color: var(--muted); line-height: 1.5; }

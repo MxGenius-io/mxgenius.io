@@ -114,12 +114,11 @@
       const tab = document.getElementById('tab-incidents');
       const nav = tab.parentElement;
       nav.scrollLeft = tab.offsetLeft - (nav.clientWidth - tab.offsetWidth) / 2;
-      incidentRegister ??= import('./operations-incidents.js?v=2')
+      incidentRegister ??= import('./operations-incidents.js?v=3')
         .then(({ mountIncidents }) => mountIncidents(document.getElementById('panel-incidents'), withSession))
         .catch(() => {
           incidentRegister = null;
           document.getElementById('incidentStatus').textContent = 'Unable to load Incidents. Refresh to try again.';
-          document.getElementById('incidentRefresh').onclick = () => location.reload();
         });
     }
     if (next === 'access' && !accessLoaded) void refreshAccess();
