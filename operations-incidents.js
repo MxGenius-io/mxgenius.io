@@ -25,8 +25,8 @@ export async function addIncident(api, session, details, file) {
 
   const hash = await digest(file);
   const save = (expectedVersion, document) => api.save(key, {
-    title: 'Incident register', status: 'collecting', expectedVersion, document, session
-  });
+    title: 'Incident register', status: 'collecting', expectedVersion, document
+  }, session);
   let payload = await api.get(key, session);
   if (!payload.workspace) payload = await save(0, { schema: 1, incidents: [] });
   const records = entries(payload);
